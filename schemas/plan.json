@@ -1,0 +1,116 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Pathfinder v0 Plan Schema",
+  "description": "작업 계획 형식 - 첫 번째 Claude 호출에서 생성되는 실행 계획",
+  "type": "object",
+  "required": ["objective", "steps"],
+  "properties": {
+    "plan_id": {
+      "type": "string",
+      "description": "계획 고유 식별자"
+    },
+    "objective": {
+      "type": "string",
+      "description": "전체 작업 목표 요약"
+    },
+    "objective_analysis": {
+      "type": "object",
+      "description": "목표 분석 결과",
+      "properties": {
+        "complexity": {
+          "type": "string",
+          "enum": ["low", "medium", "high"],
+          "description": "예상 복잡도"
+        },
+        "estimated_steps": {
+          "type": "integer",
+          "description": "예상 단계 수"
+        },
+        "key_challenges": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "주요 도전 과제"
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "가정 사항"
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "description": "실행할 단계들",
+      "items": {
+        "type": "object",
+        "required": ["id", "description", "prompt"],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "단계 번호",
+            "minimum": 1
+          },
+          "description": {
+            "type": "string",
+            "description": "이 단계에서 할 일 설명"
+          },
+          "prompt": {
+            "type": "string",
+            "description": "Claude에게 전달할 구체적인 지시사항"
+          },
+          "expected_output": {
+            "type": "object",
+            "description": "예상 산출물",
+            "properties": {
+              "artifacts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "success_criteria": {
+                "type": "string"
+              }
+            }
+          },
+          "dependencies": {
+            "type": "array",
+            "description": "이 단계가 의존하는 이전 단계 ID들",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "may_need_input": {
+            "type": "boolean",
+            "description": "사용자 입력이 필요할 수 있는 단계인지",
+            "default": false
+          },
+          "critical": {
+            "type": "boolean",
+            "description": "실패 시 전체 작업 중단 여부",
+            "default": false
+          }
+        }
+      }
+    },
+    "review_points": {
+      "type": "array",
+      "description": "중간 검토가 필요한 step ID들",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "success_criteria": {
+      "type": "string",
+      "description": "전체 작업 성공 기준"
+    },
+    "fallback_strategy": {
+      "type": "string",
+      "description": "실패 시 대안 전략"
+    }
+  }
+}

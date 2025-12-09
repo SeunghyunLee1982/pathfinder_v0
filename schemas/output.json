@@ -1,0 +1,251 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Pathfinder v0 Output Schema",
+  "description": "각 step 실행 결과 형식 - Claude가 작성해야 하는 구조화된 출력",
+  "type": "object",
+  "required": ["task_id", "step_id", "status", "summary"],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "description": "instruction에서 받은 task_id"
+    },
+    "step_id": {
+      "type": "integer",
+      "description": "현재 단계 번호"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["SUCCESS", "PARTIAL", "FAILED", "BLOCKED", "NEEDS_INPUT", "NEEDS_REPLANNING"],
+      "description": "실행 결과 상태",
+      "enumDescriptions": {
+        "SUCCESS": "작업 완료",
+        "PARTIAL": "부분 완료 - 계속 진행 가능",
+        "FAILED": "실패 - 복구 불가",
+        "BLOCKED": "블로커 발생 - 외부 해결 필요",
+        "NEEDS_INPUT": "사용자 입력/결정 필요",
+        "NEEDS_REPLANNING": "계획 수정 필요"
+      }
+    },
+    "summary": {
+      "type": "string",
+      "description": "수행한 작업 요약 (1-3문장)"
+    },
+    "details": {
+      "type": "string",
+      "description": "상세 작업 내용 (마크다운 형식)"
+    },
+    "artifacts": {
+      "type": "object",
+      "description": "생성된 산출물 맵 (이름 → 경로)",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "artifact_metadata": {
+      "type": "object",
+      "description": "각 산출물에 대한 메타데이터",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": ["json", "markdown", "python", "yaml", "text", "other"]
+          },
+          "description": {
+            "type": "string"
+          },
+          "content_guide": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "needs_input": {
+      "type": "object",
+      "description": "NEEDS_INPUT 상태일 때 필요한 정보",
+      "properties": {
+        "question": {
+          "type": "string",
+          "description": "사용자에게 물어볼 질문"
+        },
+        "options": {
+          "type": "array",
+          "description": "선택지 (있는 경우)",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "default": {
+          "type": "string",
+          "description": "기본 선택값"
+        },
+        "context": {
+          "type": "string",
+          "description": "질문에 대한 배경 설명"
+        }
+      }
+    },
+    "blocker": {
+      "type": "object",
+      "description": "BLOCKED 상태일 때 블로커 정보",
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": ["dependency", "permission", "resource", "technical", "clarification"],
+          "description": "블로커 유형"
+        },
+        "description": {
+          "type": "string",
+          "description": "블로커 상세 설명"
+        },
+        "resolution_hints": {
+          "type": "array",
+          "description": "해결 방안 제안",
+          "items": {
+            "type": "string"
+          }
+        },
+        "can_skip": {
+          "type": "boolean",
+          "description": "이 단계를 건너뛸 수 있는지 여부"
+        }
+      }
+    },
+    "replanning": {
+      "type": "object",
+      "description": "NEEDS_REPLANNING 상태일 때 재계획 정보",
+      "properties": {
+        "reason": {
+          "type": "string",
+          "description": "재계획이 필요한 이유"
+        },
+        "suggested_changes": {
+          "type": "array",
+          "description": "제안하는 계획 변경사항",
+          "items": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": ["add", "remove", "modify", "reorder"]
+              },
+              "step_id": {
+                "type": "integer"
+              },
+              "description": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "new_steps": {
+          "type": "array",
+          "description": "새로 추가할 단계들",
+          "items": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "insert_after": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    },
+    "progress": {
+      "type": "object",
+      "description": "진행 상황 정보",
+      "properties": {
+        "completed_items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "remaining_items": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "completion_percentage": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "next_step_hints": {
+      "type": "object",
+      "description": "다음 단계를 위한 힌트",
+      "properties": {
+        "recommendations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "dependencies_created": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "execution_metadata": {
+      "type": "object",
+      "description": "실행 메타데이터",
+      "properties": {
+        "files_created": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "files_modified": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "commands_executed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confidence": {
+          "type": "string",
+          "enum": ["low", "medium", "high"]
+        }
+      }
+    }
+  }
+}

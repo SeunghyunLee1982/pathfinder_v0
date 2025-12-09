@@ -1,0 +1,33 @@
+# Workspace (세션 데이터)
+workspace/
+
+# Test project (생성된 테스트 프로젝트)
+test_project/
+
+# Test files
+test_objective.md
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Environment
+.env
+.venv/
+venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db

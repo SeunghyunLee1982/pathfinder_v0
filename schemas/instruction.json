@@ -1,0 +1,147 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Pathfinder v0 Instruction Schema",
+  "description": "작업 지시 형식 - 각 step 실행 시 Claude에게 전달되는 구조화된 지시",
+  "type": "object",
+  "required": ["task_id", "step_info", "context", "execution", "output_requirements"],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "description": "작업 식별자 (형식: {session_id}_{step_id})",
+      "pattern": "^[0-9]{8}_[0-9]{6}_[a-f0-9]+_step_[0-9]+$"
+    },
+    "step_info": {
+      "type": "object",
+      "required": ["step_id", "description", "prompt"],
+      "properties": {
+        "step_id": {
+          "type": "integer",
+          "description": "현재 단계 번호",
+          "minimum": 1
+        },
+        "description": {
+          "type": "string",
+          "description": "이 단계에서 수행할 작업 설명"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "구체적인 실행 지시사항"
+        },
+        "total_steps": {
+          "type": "integer",
+          "description": "전체 단계 수"
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "required": ["objective"],
+      "properties": {
+        "objective": {
+          "type": "string",
+          "description": "전체 작업 목표"
+        },
+        "input_data": {
+          "type": "array",
+          "description": "입력 데이터 (이전 단계 결과물 등)",
+          "items": {
+            "type": "object",
+            "required": ["type", "path"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["objective_file", "artifact", "user_input", "previous_result"],
+                "description": "입력 데이터 유형"
+              },
+              "path": {
+                "type": "string",
+                "description": "파일 경로 (해당하는 경우)"
+              },
+              "content": {
+                "type": "string",
+                "description": "직접 포함된 내용 (작은 데이터의 경우)"
+              },
+              "source": {
+                "type": "object",
+                "description": "이전 단계 artifact인 경우 출처 정보",
+                "properties": {
+                  "step_id": {
+                    "type": "integer"
+                  },
+                  "artifact_name": {
+                    "type": "string"
+                  }
+                }
+              },
+              "description": {
+                "type": "string",
+                "description": "이 입력 데이터에 대한 설명"
+              },
+              "content_guide": {
+                "type": "object",
+                "description": "내용 구조 가이드",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "accumulated_results": {
+          "type": "array",
+          "description": "이전 단계들의 결과 요약",
+          "items": {
+            "type": "object",
+            "properties": {
+              "step_id": {
+                "type": "integer"
+              },
+              "summary": {
+                "type": "string"
+              },
+              "artifacts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "required": ["workspace"],
+      "properties": {
+        "workspace": {
+          "type": "string",
+          "description": "작업 디렉토리 절대 경로"
+        },
+        "artifacts_dir": {
+          "type": "string",
+          "description": "산출물 저장 디렉토리"
+        },
+        "project_root": {
+          "type": "string",
+          "description": "프로젝트 루트 디렉토리 (코드 작업 대상)"
+        }
+      }
+    },
+    "output_requirements": {
+      "type": "object",
+      "required": ["output_file"],
+      "properties": {
+        "output_file": {
+          "type": "string",
+          "description": "출력 파일 절대 경로 (output.json)",
+          "pattern": ".*output\\.json$"
+        },
+        "output_schema": {
+          "type": "string",
+          "description": "출력 스키마 파일 경로"
+        }
+      }
+    }
+  }
+}
