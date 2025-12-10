@@ -252,7 +252,13 @@ def build_instruction(
     for prev in accumulated_results:
         if prev.get("status") == "SUCCESS":
             # artifacts를 input_data로 추가
-            for name, path in prev.get("artifacts", {}).items():
+            artifacts = prev.get("artifacts", {})
+            # artifacts가 list인 경우 dict로 변환
+            if isinstance(artifacts, list):
+                artifacts = {f"artifact_{i}": item for i, item in enumerate(artifacts)}
+            elif not isinstance(artifacts, dict):
+                artifacts = {}
+            for name, path in artifacts.items():
                 input_data.append({
                     "type": "artifact",
                     "path": path,
@@ -279,7 +285,7 @@ def build_instruction(
                 {
                     "step_id": r.get("step_id"),
                     "summary": r.get("summary", ""),
-                    "artifacts": list(r.get("artifacts", {}).keys())
+                    "artifacts": list(r.get("artifacts", {}).keys()) if isinstance(r.get("artifacts"), dict) else r.get("artifacts", [])
                 }
                 for r in accumulated_results
             ]
